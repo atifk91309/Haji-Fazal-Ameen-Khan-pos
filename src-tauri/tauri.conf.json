@@ -1,0 +1,53 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Sikandar Tobacco Commission Agent",
+  "version": "1.0.0",
+  "identifier": "com.sikandartobacco.app",
+  "build": {
+    "frontendDist": "../out",
+    "devUrl": "http://localhost:3000",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Sikandar Tobacco Commission Agent",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 700,
+        "resizable": true,
+        "fullscreen": false,
+        "maximized": true,
+        "decorations": true,
+        "alwaysOnTop": false,
+        "skipTaskbar": false
+      }
+    ],
+    "security": {
+      "csp": null,
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "category": "Business",
+    "shortDescription": "Sikandar Tobacco Commission Agent - Tobacco Bill System",
+    "longDescription": "Fast local-first Tobacco Bill System for Sikandar Tobacco Commission Agent, Shewa Swabi - Haji Fazal Ameen Khan - 0333-6207777 | 0345-9701670 - offline, Bills, Khata, Cash Udhar & printing",
+    "icon": [
+      "icons/32x128.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "wix": {
+        "language": "en-US"
+      }
+    }
+  }
+}
