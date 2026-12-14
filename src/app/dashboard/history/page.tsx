@@ -99,39 +99,52 @@ export default function History() {
     setRetDar(first ? String(first.dar || "") : "");
   }
 
-  async function printBill(b: TobaccoBill) {
-    if (printing) return;
-    setPrinting(true);
-    const itemsHtml = (b.items || []).map((it, i) => `
-      <div style="margin-bottom:6px">
-        <div>${i + 1}. ${it.zameendar_name}</div>
-        <div style="font-size:11px">${it.bora} Bora | ${it.wazan} KG | Rate ${Number(it.dar).toLocaleString()}</div>
-        <div style="text-align:right">Amount: ${Number(it.raqam).toLocaleString()}</div>
-      </div>`).join("");
-    const exp = b.expenses;
-    const expRows: [string, number][] = [
-      ["Bardana", exp?.bardana || 0], ["Weighing (Tulai)", exp?.tulai || 0],
-      ["Tractor", exp?.tractor || 0], ["Market Fee", exp?.market_fee || 0],
-      ["Misc", exp?.mutafarriq || 0], ["Piyai", exp?.piyai || 0],
-      ["Commission", exp?.commission || 0], ["Sutli Rasi", exp?.sutli_rasi || 0],
-    ];
-    const expHtml = expRows.filter(([, v]) => v > 0).map(([k, v]) => `<div style="display:flex;justify-content:space-between"><span>${k}</span><span>${Number(v).toLocaleString()}</span></div>`).join("");
-    const html = `<html><head><meta charset="utf-8"><title>Bill #${b.bill_no}</title><style>@page{size:80mm auto;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;width:72mm;margin:0 auto;font-size:12px}</style></head><body>
-      <div style="text-align:center;font-weight:800">${SHOP.name}<br/><span style="font-weight:400;font-size:11px">${SHOP.address}<br/>${SHOP.owner}<br/>${SHOP.phone} | ${SHOP.phone2}</span></div><hr/>
-      <div style="display:flex;justify-content:space-between"><span>Bill No: ${b.bill_no}</span><span>${new Date(b.created_at).toLocaleDateString("en-GB")}</span></div>
-      <div>Bill To: ${b.bill_to}</div><hr/>${itemsHtml}<hr/>
-      <div style="display:flex;justify-content:space-between"><b>Total Amount</b><b>${Number(b.total_raqam).toLocaleString()}</b></div>${expHtml}
-      <div style="display:flex;justify-content:space-between"><span>Total Kharcha</span><span>${Number(b.total_kharcha).toLocaleString()}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:15px"><b>Grand Total</b><b>${Number(b.grand_total).toLocaleString()}</b></div><hr/>
-      <div style="display:flex;justify-content:space-between"><span>Cash / Advance</span><span>${Number(b.cash).toLocaleString()}</span></div>
-      <div style="display:flex;justify-content:space-between"><b>Baqi Udhar</b><b>${Number(b.baqi).toLocaleString()}</b></div><hr/>
-      <div style="display:flex;justify-content:space-between;font-size:11px"><span>Sign Vyapari</span><span>Sign Commission Agent</span></div>
-      <div style="text-align:center;font-size:11px;margin-top:8px">Note: Bhool Chook Leni Deni Hogi</div></body></html>`;
-    const old = document.getElementById("print-frame"); if (old) old.remove();
-    const iframe = document.createElement("iframe"); iframe.id = "print-frame"; iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;"; iframe.srcdoc = html; document.body.appendChild(iframe);
-    iframe.onload = () => { setTimeout(() => { try { iframe.contentWindow?.focus(); iframe.contentWindow?.print(); } catch {} setTimeout(() => { iframe.remove(); setPrinting(false); }, 1200); }, 400); };
-    setTimeout(() => { if (document.getElementById("print-frame")) { iframe.remove(); setPrinting(false); } }, 5000);
-  }
+  // ✅ 80mm Print - TABLE BOLD + STRONG — Sales jaisa
+async function printBill(b: TobaccoBill) {
+  if (printing) return;
+  setPrinting(true);
+  const itemsHtml = `
+<table style="width:100%;border-collapse:collapse;border:2.5px solid #000;margin:6px 0;">
+  <tr>
+    <th style="border:2.5px solid #000;padding:5px 3px;text-align:left;font-size:12px;font-weight:900;color:#000;background:#fff;">Zameendar</th>
+    <th style="border:2.5px solid #000;padding:5px 3px;font-size:12px;font-weight:900;color:#000;">Bora</th>
+    <th style="border:2.5px solid #000;padding:5px 3px;font-size:12px;font-weight:900;color:#000;">KG</th>
+    <th style="border:2.5px solid #000;padding:5px 3px;font-size:12px;font-weight:900;color:#000;">Rate</th>
+    <th style="border:2.5px solid #000;padding:5px 3px;text-align:right;font-size:12px;font-weight:900;color:#000;">Amount</th>
+  </tr>
+  ${(b.items || []).map((it) => `
+  <tr>
+    <td style="border:2.5px solid #000;padding:5px 3px;font-size:12px;font-weight:900;color:#000;">${it.zameendar_name}</td>
+    <td style="border:2.5px solid #000;padding:5px 3px;text-align:center;font-size:12px;font-weight:900;color:#000;">${it.bora}</td>
+    <td style="border:2.5px solid #000;padding:5px 3px;text-align:center;font-size:12px;font-weight:900;color:#000;">${it.wazan}</td>
+    <td style="border:2.5px solid #000;padding:5px 3px;text-align:right;font-size:12px;font-weight:900;color:#000;">${Number(it.dar).toLocaleString()}</td>
+    <td style="border:2.5px solid #000;padding:5px 3px;text-align:right;font-size:12px;font-weight:900;color:#000;">${Number(it.raqam).toLocaleString()}</td>
+  </tr>`).join("")}
+</table>`;
+  const exp = b.expenses;
+  const expRows: [string, number][] = [
+    ["Bardana", exp?.bardana || 0], ["Weighing (Tulai)", exp?.tulai || 0],
+    ["Tractor", exp?.tractor || 0], ["Market Fee", exp?.market_fee || 0],
+    ["Misc", exp?.mutafarriq || 0], ["Piyai", exp?.piyai || 0],
+    ["Commission", exp?.commission || 0], ["Sutli Rasi", exp?.sutli_rasi || 0],
+  ];
+  const expHtml = expRows.filter(([, v]) => v > 0).map(([k, v]) => `<div style="display:flex;justify-content:space-between;font-weight:900;color:#000;"><span>${k}</span><span>${Number(v).toLocaleString()}</span></div>`).join("");
+  const html = `<html><head><meta charset="utf-8"><title>Bill #${b.bill_no}</title><style>@page{size:80mm auto;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;width:72mm;margin:0 auto;font-size:12px;font-weight:900;color:#000}b{font-weight:900}</style></head><body>
+    <div style="text-align:center;font-weight:900;font-size:16px;color:#000;">${SHOP.name}<br/><span style="font-weight:700;font-size:11px">${SHOP.address}<br/>${SHOP.owner}<br/>${SHOP.phone} | ${SHOP.phone2}</span></div><hr style="border:2px solid #000;"/>
+    <div style="display:flex;justify-content:space-between;font-weight:900;"><span>Bill No: ${b.bill_no}</span><span>${new Date(b.created_at).toLocaleDateString("en-GB")}</span></div>
+    <div style="font-weight:900;">Bill To: ${b.bill_to}</div>${itemsHtml}
+    <div style="display:flex;justify-content:space-between;font-weight:900;"><b>Total Amount</b><b>${Number(b.total_raqam).toLocaleString()}</b></div>${expHtml}
+    <div style="display:flex;justify-content:space-between;font-weight:900;"><span>Total Kharcha</span><span>${Number(b.total_kharcha).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;"><b>Grand Total</b><b>${Number(b.grand_total).toLocaleString()}</b></div><hr style="border:2px solid #000;"/>
+    <div style="display:flex;justify-content:space-between;font-weight:900;"><span>Cash / Advance</span><span>${Number(b.cash).toLocaleString()}</span></div>
+    <div style="display:flex;justify-content:space-between;font-weight:900;"><b>Baqi Udhar</b><b>${Number(b.baqi).toLocaleString()}</b></div><hr style="border:2px solid #000;"/>
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;"><span>Sign Vyapari</span><span>Sign Commission Agent</span></div>
+     </body></html>`;
+  const old = document.getElementById("print-frame"); if (old) old.remove();
+  const iframe = document.createElement("iframe"); iframe.id = "print-frame"; iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;"; iframe.srcdoc = html; document.body.appendChild(iframe);
+  iframe.onload = () => { setTimeout(() => { try { iframe.contentWindow?.focus(); iframe.contentWindow?.print(); } catch {} setTimeout(() => { iframe.remove(); setPrinting(false); }, 1200); }, 400); };
+  setTimeout(() => { if (document.getElementById("print-frame")) { iframe.remove(); setPrinting(false); } }, 5000);
+}
 
   // ✅ EXCEL — Cash Udhar / Khata wale pattern pe — export_csv + Save Dialog
   async function exportHistory() {
